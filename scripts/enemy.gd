@@ -12,6 +12,9 @@ extends Character
 @export_group("Walka / Kontakt")
 @export_range(0, 1000, 1) var contact_damage: int = 20
 
+@export_group("Nagroda")
+@export_range(0, 1000, 1) var score_value: int = 1
+
 @export_group("Losowość / Wariancja")
 @export_range(0.0, 100.0, 1.0, "suffix:%") var general_variation_percent: float = 0.0
 @export_subgroup("Szczegółowe (1 = ogólna, 0 = brak)")
@@ -180,10 +183,6 @@ func update_patrol_center() -> void:
 		start_position = map_bounds.clamp_position(global_position, get_sprite_radius())
 	else:
 		start_position = global_position
-
-func die() -> void:
-	GameState.add_score(1)
-	super.die()
 
 func get_bullet_direction() -> Vector2:
 	if has_aim_target and fire_point != null:

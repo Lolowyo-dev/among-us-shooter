@@ -15,6 +15,14 @@ extends Node2D
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var pickup_spawn_timer: Timer = $PickupSpawnTimer
 
+const ENEMY_SPAWN_MARGIN: float = 100.0
+const ENEMY_SPAWN_MIN_PLAYER_DIST: float = 140.0
+const PICKUP_SPAWN_MARGIN: float = 64.0
+const PICKUP_SPAWN_MIN_PLAYER_DIST: float = 80.0
+const PICKUP_SPAWN_ANIM_TIME: float = 0.35
+const SPAWN_MAX_ATTEMPTS: int = 10
+const END_SCREEN_DELAY: float = 0.8
+
 var map_bounds: MapBounds = MapBounds.new()
 var difficulty: DifficultySettings
 var round_timer: Timer
@@ -27,13 +35,15 @@ func _ready() -> void:
 	
 	for child in get_children():
 		if child is Enemy:
-			child.setup(player, difficulty, map_bounds)
+			_register_enemy(child)
 	
 	if player != null:
 		player.map_bounds = map_bounds
 		player.set_camera_limits()
 		if hud != null:
 			hud.setup(player)
+			GameState.score_changed.connect(hud.update_score)
+			hud.update_score(GameState.score)
 		player.died.connect(_on_player_died)
 	
 	if game_over_screen != null:
@@ -98,9 +108,16 @@ func _spawn_enemy() -> void:
 	if enemy == null:
 		return
 	
-	enemy.global_position = _get_safe_spawn_position(Constants.ENEMY_SPAWN_MARGIN, Constants.ENEMY_SPAWN_MIN_PLAYER_DIST, false)
-	enemy.setup(player, difficulty, map_bounds)
+	enemy.global_position = _get_safe_spawn_position(ENEMY_SPAWN_MARGIN, ENEMY_SPAWN_MIN_PLAYER_DIST, false)
+	_register_enemy(enemy)
 	add_child(enemy)
+
+func _register_enemy(enemy: Enemy) -> void:
+	enemy.setup(player, difficulty, map_bounds)
+	enemy.died.connect(_on_enemy_died.bind(enemy.score_value))
+
+func _on_enemy_died(points: int) -> void:
+	GameState.add_score(points)
 
 func _get_safe_spawn_position(margin: float, min_player_dist: float, avoid_pickups: bool) -> Vector2:
 	var best_pos: Vector2 = map_bounds.get_random_position(margin)
@@ -109,7 +126,7 @@ func _get_safe_spawn_position(margin: float, min_player_dist: float, avoid_picku
 	if avoid_pickups:
 		existing_pickups = get_tree().get_nodes_in_group(Constants.GROUP_PICKUPS)
 	
-	for attempt in Constants.SPAWN_MAX_ATTEMPTS:
+	for attempt in SPAWN_MAX_ATTEMPTS:
 		var candidate: Vector2 = map_bounds.get_random_position(margin)
 		if not _is_free_of_walls(candidate):
 			continue
@@ -147,7 +164,7 @@ func _on_player_died() -> void:
 	_stop_gameplay_timers()
 	if pause_menu != null:
 		pause_menu.enabled = false
-	_start_end_screen_timer(Constants.END_SCREEN_DELAY)
+	_start_end_screen_timer(END_SCREEN_DELAY)
 
 func _start_end_screen_timer(delay: float) -> void:
 	var end_timer := Timer.new()
@@ -180,12 +197,12 @@ func spawn_pickup(scene: PackedScene) -> void:
 	if pickup == null:
 		return
 	
-	pickup.global_position = _get_safe_spawn_position(Constants.PICKUP_SPAWN_MARGIN, Constants.PICKUP_SPAWN_MIN_PLAYER_DIST, true)
+	pickup.global_position = _get_safe_spawn_position(PICKUP_SPAWN_MARGIN, PICKUP_SPAWN_MIN_PLAYER_DIST, true)
 	add_child(pickup)
 	
 	pickup.scale = Vector2.ZERO
 	var tween := pickup.create_tween()
-	tween.tween_property(pickup, "scale", Vector2.ONE, Constants.PICKUP_SPAWN_ANIM_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pickup, "scale", Vector2.ONE, PICKUP_SPAWN_ANIM_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_pickup_spawn_timer_timeout() -> void:
 	if GameState.is_game_ended:

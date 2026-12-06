@@ -2,9 +2,9 @@ extends Node
 
 signal score_changed(new_score: int)
 
-const MAIN_SCENE_PATH: String = "res://scenes/main.tscn"
-const MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
-const DEFAULT_DIFFICULTY_PATH: String = "res://resources/normal.tres"
+const MAIN_SCENE_UID: String = "uid://buvg0jf1cofpq"
+const MENU_SCENE_UID: String = "uid://dmy66mlosobmt"
+const DEFAULT_DIFFICULTY_UID: String = "uid://dy65cl0ggjlqd"
 
 var is_game_ended: bool = false
 
@@ -17,7 +17,7 @@ var current_difficulty: DifficultySettings = null
 
 func get_difficulty() -> DifficultySettings:
 	if current_difficulty == null:
-		current_difficulty = load(DEFAULT_DIFFICULTY_PATH) as DifficultySettings
+		current_difficulty = load(DEFAULT_DIFFICULTY_UID) as DifficultySettings
 	return current_difficulty
 
 func add_score(points: int = 1) -> void:
@@ -33,8 +33,8 @@ func restart_game() -> void:
 
 func start_game() -> void:
 	reset_game()
-	get_tree().change_scene_to_file(MAIN_SCENE_PATH)
+	get_tree().change_scene_to_file(MAIN_SCENE_UID)
 
 func go_to_main_menu() -> void:
 	reset_game()
-	get_tree().change_scene_to_file(MENU_SCENE_PATH)
+	get_tree().change_scene_to_file(MENU_SCENE_UID)

@@ -10,10 +10,6 @@ extends CanvasLayer
 
 var ammo_flash_tween: Tween
 
-func _ready() -> void:
-	GameState.score_changed.connect(update_score)
-	update_score(GameState.score)
-
 func setup(player: Player) -> void:
 	if player == null:
 		return

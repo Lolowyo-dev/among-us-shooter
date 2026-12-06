@@ -27,6 +27,11 @@ signal died()
 var glow_tween: Tween
 var shoot_timer: Timer
 enum ShootPhase { IDLE, CLOSING_EYE, OPENING_EYE }
+
+const SHOOT_ANIM_HALF_RATIO: float = 0.45
+const SHOOT_ANIM_MAX_HALF_TIME: float = 0.25
+const GLOW_INITIAL_ALPHA: float = 0.75
+const GLOW_FADE_DURATION: float = 0.4
 var shoot_phase: ShootPhase = ShootPhase.IDLE
 var current_shoot_anim: String = ""
 
@@ -121,7 +126,7 @@ func shoot(shoot_dir: Vector2) -> void:
 	
 	var frames: int = sprite_upper.sprite_frames.get_frame_count(current_shoot_anim)
 	
-	var half_time: float = minf(shoot_cooldown * Constants.SHOOT_ANIM_HALF_RATIO, Constants.SHOOT_ANIM_MAX_HALF_TIME)
+	var half_time: float = minf(shoot_cooldown * SHOOT_ANIM_HALF_RATIO, SHOOT_ANIM_MAX_HALF_TIME)
 	var fps: float = sprite_upper.sprite_frames.get_animation_speed(current_shoot_anim)
 	if fps > 0.0 and half_time > 0.0:
 		sprite_upper.speed_scale = (frames / fps) / half_time
@@ -169,9 +174,9 @@ func show_glow(color: Color) -> void:
 	if glow_tween and glow_tween.is_valid():
 		glow_tween.kill()
 	
-	glow.modulate = Color(color.r, color.g, color.b, Constants.GLOW_INITIAL_ALPHA)
+	glow.modulate = Color(color.r, color.g, color.b, GLOW_INITIAL_ALPHA)
 	glow_tween = create_tween()
-	glow_tween.tween_property(glow, "modulate:a", 0.0, Constants.GLOW_FADE_DURATION)
+	glow_tween.tween_property(glow, "modulate:a", 0.0, GLOW_FADE_DURATION)
 
 func take_damage(amount: int) -> void:
 	if is_dying:

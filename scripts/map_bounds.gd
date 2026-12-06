@@ -1,6 +1,8 @@
 class_name MapBounds
 extends  RefCounted
 
+const DEFAULT_MARGIN: float = 32.0
+
 var rect: Rect2 = Rect2()
 
 func has_area() -> bool:
@@ -15,7 +17,7 @@ func calculate(ground: TileMapLayer) -> void:
 	rect.position = Vector2(used_rect.position * tile_size) * ground.scale + ground.global_position
 	rect.size = Vector2(used_rect.size * tile_size) * ground.scale
 
-func get_random_position(margin: float = Constants.DEFAULT_SPAWN_MARGIN) -> Vector2:
+func get_random_position(margin: float = DEFAULT_MARGIN) -> Vector2:
 	if not has_area():
 		return Vector2.ZERO
 	var center: Vector2 = rect.get_center()

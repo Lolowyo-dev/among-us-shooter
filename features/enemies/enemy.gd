@@ -39,6 +39,10 @@ var target: Character = null:
 const PATROL_ARRIVAL_RADIUS: float = 8.0
 const PATROL_MIN_WAIT: float = 1.5
 const PATROL_MAX_WAIT: float = 3.5
+const WALL_BLOCK_DOT: float = -0.5
+const WALL_AVOID_DURATION: float = 0.45
+const WALL_MEMORY_DURATION: float = 1.2
+const WALL_SAME_AXIS_DOT: float = 0.2
 
 var is_chasing: bool = false
 var patrol_target: Vector2 = Vector2.ZERO
@@ -48,6 +52,9 @@ var difficulty: DifficultySettings = null
 
 var has_aim_target: bool = false
 var aim_target_position: Vector2 = Vector2.ZERO
+var wall_avoid_dir: Vector2 = Vector2.ZERO
+var wall_avoid_timer: float = 0.0
+var wall_memory_timer: float = 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -126,16 +133,23 @@ func _apply_variation(base_value: float, percent: float) -> float:
 	var ratio: float = percent / 100.0
 	return base_value * randf_range(1.0 - ratio, 1.0 + ratio)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if wall_avoid_timer > 0.0:
+		wall_avoid_timer = maxf(wall_avoid_timer - delta, 0.0)
+	if wall_memory_timer > 0.0:
+		wall_memory_timer = maxf(wall_memory_timer - delta, 0.0)
+	
 	var should_chase: bool = false
 	var current_speed: float = speed
+	var to_target_dir: Vector2 = Vector2.ZERO
 	
 	if target != null:
 		var to_target: Vector2 = target.global_position - global_position
 		var active_range: float = lose_target_range if is_chasing else detection_range
 		if to_target.length() <= active_range:
 			should_chase = true
-			direction = to_target.normalized()
+			to_target_dir = to_target.normalized()
+			direction = wall_avoid_dir if wall_avoid_timer > 0.0 else to_target_dir
 			current_speed = chase_speed
 	
 	if should_chase:
@@ -143,6 +157,8 @@ func _physics_process(_delta: float) -> void:
 	else:
 		if is_chasing:
 			is_chasing = false
+			wall_avoid_timer = 0.0
+			wall_memory_timer = 0.0
 			update_patrol_center()
 			_pick_new_patrol_target()
 		
@@ -162,8 +178,40 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	clamp_to_map_bounds()
 	
-	if not is_chasing and get_slide_collision_count() > 0:
+	if is_chasing:
+		_steer_around_wall(to_target_dir)
+	elif get_slide_collision_count() > 0:
 		_pick_new_patrol_target()
+
+func _steer_around_wall(desired_dir: Vector2) -> void:
+	if desired_dir == Vector2.ZERO:
+		return
+	
+	for i: int in range(get_slide_collision_count()):
+		var collision: KinematicCollision2D = get_slide_collision(i)
+		if not (collision.get_collider() is TileMapLayer):
+			continue
+		
+		var normal: Vector2 = collision.get_normal()
+		if direction.dot(normal) >= WALL_BLOCK_DOT:
+			continue
+		
+		var tangent: Vector2 = Vector2(-normal.y, normal.x)
+		var keep_previous_side: bool = (
+			wall_memory_timer > 0.0
+			and absf(tangent.dot(wall_avoid_dir)) > WALL_SAME_AXIS_DOT
+		)
+		if keep_previous_side:
+			if tangent.dot(wall_avoid_dir) < 0.0:
+				tangent = -tangent
+		elif desired_dir.dot(tangent) < 0.0:
+			tangent = -tangent
+		
+		wall_avoid_dir = tangent
+		wall_avoid_timer = WALL_AVOID_DURATION
+		wall_memory_timer = WALL_MEMORY_DURATION
+		direction = tangent
+		return
 
 func _pick_new_patrol_target() -> void:
 	if max_patrol_distance <= 0.0:

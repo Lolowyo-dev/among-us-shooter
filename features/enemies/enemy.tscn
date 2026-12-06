@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://dp2hrhv3sywmu"]
 
+[ext_resource type="Script" uid="uid://b4cyd5i4ryfxg" path="res://core/components/health_component.gd" id="1_health_comp"]
 [ext_resource type="Script" uid="uid://be6d6j77wj7m7" path="res://features/enemies/enemy.gd" id="1_md0e3"]
-[ext_resource type="Script" path="res://core/components/health_component.gd" id="1_health_comp"]
 [ext_resource type="PackedScene" uid="uid://c7a6kepuh1st1" path="res://features/combat/explosion.tscn" id="2_5uy6h"]
-[ext_resource type="Resource" path="res://features/combat/enemy_projectile.tres" id="3_proj_data"]
+[ext_resource type="Resource" uid="uid://dbr7baqennrnj" path="res://features/combat/enemy_projectile.tres" id="3_proj_data"]
 [ext_resource type="Texture2D" uid="uid://dmgmkanqarqow" path="res://assets/enemy/enemy_upper_right_01.png" id="4_5uy6h"]
 [ext_resource type="Texture2D" uid="uid://dxsjdpds5frlr" path="res://assets/enemy/enemy_upper_down_01.png" id="4_wrm80"]
 [ext_resource type="Texture2D" uid="uid://cut7neyxnegcf" path="res://assets/enemy/enemy_upper_up_01.png" id="6_6awcb"]
@@ -24,8 +24,9 @@
 [ext_resource type="Texture2D" uid="uid://ept301u6dmic" path="res://assets/enemy/enemy_lower_up_03.png" id="22_2tuss"]
 [ext_resource type="AudioStream" uid="uid://cvm88oylop3ac" path="res://assets/audio/Hit_hurt.wav" id="22_wrm80"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
-size = Vector2(22, 24)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_v3qtn"]
+radius = 11.0
+height = 24.0
 
 [sub_resource type="Gradient" id="Gradient_yf5fn"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -171,6 +172,7 @@ animations = [{
 z_index = 2
 collision_layer = 4
 collision_mask = 7
+motion_mode = 1
 script = ExtResource("1_md0e3")
 max_patrol_distance = 150.0
 detection_range = 150.0
@@ -184,7 +186,7 @@ shoot_cooldown = 1.0
 projectile_data = ExtResource("3_proj_data")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1190298278]
-shape = SubResource("RectangleShape2D_g4v7s")
+shape = SubResource("CapsuleShape2D_v3qtn")
 
 [node name="HitSound" type="AudioStreamPlayer2D" parent="." unique_id=1209977976]
 stream = ExtResource("22_wrm80")

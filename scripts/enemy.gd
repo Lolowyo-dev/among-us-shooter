@@ -6,18 +6,19 @@ extends Character
 
 @export_group("AI / Pościg")
 @export_range(0.0, 1000.0, 10.0, "suffix:px") var detection_range: float = 220.0
+@export_range(0.0, 1500.0, 10.0, "suffix:px") var lose_target_range: float = 280.0
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var chase_speed: float = 110.0
 
 @export_group("Losowość / Wariancja")
 @export_range(0.0, 100.0, 1.0, "suffix:%") var general_variation_percent: float = 0.0
-@export_subgroup("Szczegółowe")
-@export_range(0.0, 100.0, 1.0, "suffix:%") var size_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var speed_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var health_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var patrol_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var detection_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var bullet_damage_variation_percent: float = 0.0
-@export_range(0.0, 100.0, 1.0, "suffix:%") var bullet_speed_variation_percent: float = 0.0
+@export_subgroup("Szczegółowe (1 = ogólna, 0 = brak)")
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var size_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var speed_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var health_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var patrol_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var detection_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var bullet_damage_variation_percent: float = -1.0
+@export_range(-1.0, 100.0, 1.0, "suffix:%") var bullet_speed_variation_percent: float = -1.0
 
 var target: Character = null:
 	set(value):
@@ -29,7 +30,13 @@ var target: Character = null:
 		if target != null and not target.is_dying:
 			target.died.connect(_on_target_died)
 
+const PATROL_ARRIVAL_RADIUS: float = 8.0
+const PATROL_MIN_WAIT: float = 1.5
+const PATROL_MAX_WAIT: float = 3.5
+
 var is_chasing: bool = false
+var patrol_target: Vector2 = Vector2.ZERO
+var patrol_timer: Timer
 
 var difficulty: DifficultySettings = null
 
@@ -40,6 +47,12 @@ func _ready() -> void:
 	super._ready()
 	apply_difficulty()
 	apply_random_variations()
+	
+	patrol_timer = Timer.new()
+	patrol_timer.one_shot = true
+	patrol_timer.timeout.connect(_pick_new_patrol_target)
+	add_child(patrol_timer)
+	_pick_new_patrol_target()
 	
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
 	shoot_timer.start(shoot_cooldown)
@@ -67,12 +80,14 @@ func apply_random_variations() -> void:
 	chase_speed = _apply_variation(chase_speed, speed_pct)
 	
 	# Maksymalne zdrowie i aktualne życie:
-	max_health = int(_apply_variation(max_health, _get_variation(health_variation_percent)))
+	max_health = maxi(1, roundi(_apply_variation(max_health, _get_variation(health_variation_percent))))
 	health = max_health
 	
-	# Zasięg patrolu i wzroku:
+	# Zasięg patrolu i wzroku (z zachowaniem histerezy):
 	max_patrol_distance = _apply_variation(max_patrol_distance, _get_variation(patrol_variation_percent))
-	detection_range = _apply_variation(detection_range, _get_variation(detection_variation_percent))
+	var det_pct: float = _get_variation(detection_variation_percent)
+	detection_range = _apply_variation(detection_range, det_pct)
+	lose_target_range = maxf(detection_range, _apply_variation(lose_target_range, det_pct))
 	
 	# Statystyki pocisku (obrażenia i prędkość):
 	var dmg_pct: float = _get_variation(bullet_damage_variation_percent)
@@ -80,11 +95,11 @@ func apply_random_variations() -> void:
 	if projectile_data != null and (dmg_pct > 0.0 or b_speed_pct > 0.0):
 		# klon aby nie nadpisac innych
 		projectile_data = projectile_data.duplicate()
-		projectile_data.damage = int(_apply_variation(projectile_data.damage, dmg_pct))
+		projectile_data.damage = maxi(1, roundi(_apply_variation(projectile_data.damage, dmg_pct)))
 		projectile_data.speed = _apply_variation(projectile_data.speed, b_speed_pct)
 
 func _get_variation(specific_percent: float) -> float:
-	return specific_percent if specific_percent > 0.0 else general_variation_percent
+	return specific_percent if specific_percent >= 0.0 else general_variation_percent
 
 func _apply_variation(base_value: float, percent: float) -> float:
 	if percent <= 0.0:
@@ -98,8 +113,8 @@ func _physics_process(_delta: float) -> void:
 	
 	if target != null:
 		var to_target: Vector2 = target.global_position - global_position
-		
-		if to_target.length() <= detection_range:
+		var active_range: float = lose_target_range if is_chasing else detection_range
+		if to_target.length() <= active_range:
 			should_chase = true
 			direction = to_target.normalized()
 			current_speed = chase_speed
@@ -110,21 +125,18 @@ func _physics_process(_delta: float) -> void:
 		if is_chasing:
 			is_chasing = false
 			update_patrol_center()
-			direction = Vector2.RIGHT if direction.x >= 0.0 else Vector2.LEFT
+			_pick_new_patrol_target()
 		
-		current_speed = speed
-		if direction.y != 0.0 or direction.x == 0.0:
-			direction = Vector2.RIGHT
+		var to_patrol: Vector2 = patrol_target - global_position
+		if to_patrol.length() <= PATROL_ARRIVAL_RADIUS:
+			if max_patrol_distance > 0.0:
+				_pick_new_patrol_target()
+				to_patrol = patrol_target - global_position
+			else:
+				current_speed = 0.0
 		
-		var radius: float = get_sprite_radius()
-		if global_position.x <= GameState.map_bounds.position.x + radius:
-			direction = Vector2.RIGHT
-		elif global_position.x >= GameState.map_bounds.end.x - radius:
-			direction = Vector2.LEFT
-		elif global_position.x > start_position.x + max_patrol_distance:
-			direction = Vector2.LEFT
-		elif global_position.x < start_position.x - max_patrol_distance:
-			direction = Vector2.RIGHT
+		if current_speed > 0.0 and to_patrol != Vector2.ZERO:
+			direction = to_patrol.normalized()
 	
 	velocity = direction * current_speed
 	update_animations(velocity)
@@ -138,13 +150,27 @@ func _physics_process(_delta: float) -> void:
 			collider.take_damage(collider.health)
 			break
 		if not is_chasing:
-			var normal := col.get_normal()
-			if direction.x > 0.0 and normal.x < -0.3:
-				direction = Vector2.LEFT
-				break
-			elif direction.x < 0.0 and normal.x > 0.3:
-				direction = Vector2.RIGHT
-				break
+			_pick_new_patrol_target()
+			break
+
+func _pick_new_patrol_target() -> void:
+	if max_patrol_distance <= 0.0:
+		patrol_target = start_position
+		return
+	var angle: float = randf_range(0.0, TAU)
+	var dist: float = randf_range(max_patrol_distance * 0.25, max_patrol_distance)
+	var candidate: Vector2 = start_position + Vector2.from_angle(angle) * dist
+	if GameState.map_bounds.has_area():
+		var radius: float = get_sprite_radius()
+		var min_x: float = GameState.map_bounds.position.x + radius
+		var max_x: float = GameState.map_bounds.end.x - radius
+		var min_y: float = GameState.map_bounds.position.y + radius
+		var max_y: float = GameState.map_bounds.end.y - radius
+		candidate.x = clampf(candidate.x, minf(min_x, max_x), maxf(min_x, max_x))
+		candidate.y = clampf(candidate.y, minf(min_y, max_y), maxf(min_y, max_y))
+	patrol_target = candidate
+	if patrol_timer != null:
+		patrol_timer.start(randf_range(PATROL_MIN_WAIT, PATROL_MAX_WAIT))
 
 func update_patrol_center() -> void:
 	if not GameState.map_bounds.has_area():
@@ -176,7 +202,7 @@ func _on_target_died() -> void:
 	if is_chasing:
 		is_chasing = false
 		update_patrol_center()
-		direction = Vector2.RIGHT if direction.x >= 0.0 else Vector2.LEFT
+		_pick_new_patrol_target()
 
 func _on_shoot_timer_timeout() -> void:
 	if is_chasing and target != null:

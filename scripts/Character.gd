@@ -17,8 +17,6 @@ signal died()
 @export var fire_point_up_offset: Vector2 = Vector2(0.0, -14.0)
 @export var fire_point_down_offset: Vector2 = Vector2(0.0, -4.0)
 
-const BASE_SPEED: float = 175.0
-
 @onready var sprite_upper: AnimatedSprite2D = $SpriteUpper
 @onready var sprite_bottom: AnimatedSprite2D = $SpriteBottom
 @onready var fire_point: Marker2D = $SpriteUpper/FirePoint
@@ -77,9 +75,9 @@ func update_animations(move_dir: Vector2, aiming_dir: Vector2 = Vector2.ZERO) ->
 		var anim_name: String = "walking_" + current_dir_name
 		var frames: int = sprite_bottom.sprite_frames.get_frame_count(anim_name)
 		var fps: float = sprite_bottom.sprite_frames.get_animation_speed(anim_name)
-		if fps > 0.0 and walk_cycle_time > 0.0:
+		if fps > 0.0 and walk_cycle_time > 0.0 and speed > 0.0:
 			var default_duration: float = frames / fps
-			var speed_ratio: float = velocity.length() / BASE_SPEED
+			var speed_ratio: float = velocity.length() / speed
 			sprite_bottom.speed_scale = (default_duration / walk_cycle_time) * speed_ratio
 		else:
 			sprite_bottom.speed_scale = 1.0

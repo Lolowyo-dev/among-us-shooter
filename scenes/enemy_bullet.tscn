@@ -2,6 +2,29 @@
 
 [ext_resource type="Script" uid="uid://oullm3vdhwsi" path="res://scripts/bullet.gd" id="1_qx7rs"]
 [ext_resource type="Texture2D" uid="uid://cqk8wiitkpraj" path="res://assets/enemy_bullet/enemy_bullet_0.png" id="2_qx7rs"]
+[ext_resource type="Texture2D" uid="uid://bee58ngjuvekr" path="res://assets/enemy_bullet/enemy_bullet_1.png" id="3_02qb5"]
+[ext_resource type="Texture2D" uid="uid://bl1faxt8rl558" path="res://assets/enemy_bullet/enemy_bullet_2.png" id="4_0rhp8"]
+[ext_resource type="Texture2D" uid="uid://brn7acsno3yp6" path="res://assets/enemy_bullet/enemy_bullet_3.png" id="5_tqpqc"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_g4v7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_qx7rs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_02qb5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_0rhp8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_tqpqc")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(6, 4)
@@ -11,12 +34,13 @@ z_index = 3
 collision_layer = 16
 collision_mask = 3
 script = ExtResource("1_qx7rs")
-target_group = "player"
+target_faction = 1
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=997685095]
+sprite_frames = SubResource("SpriteFrames_g4v7s")
+autoplay = "default"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1642189451]
 shape = SubResource("RectangleShape2D_g4v7s")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2023177630]
-texture = ExtResource("2_qx7rs")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

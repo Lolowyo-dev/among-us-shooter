@@ -28,6 +28,8 @@
 [sub_resource type="Resource" id="Resource_85g3d"]
 script = ExtResource("4_l71n6")
 scene = ExtResource("2_tuyoq")
+damage = 40
+speed = 230.0
 metadata/_custom_type_script = "uid://bn6rqec46xyeh"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2els"]

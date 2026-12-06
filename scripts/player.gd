@@ -3,7 +3,6 @@ extends Character
 
 signal health_changed(current_hp: int, max_hp: int)
 signal ammo_changed(current_ammo: int, max_ammo: int)
-signal died()
 
 @export_group("Amunicja")
 @export_range(1, 999, 1) var max_ammo: int = 20
@@ -72,8 +71,3 @@ func add_ammo(amount: int) -> bool:
 	ammo = min(max_ammo, ammo + amount)
 	ammo_changed.emit(ammo, max_ammo)
 	return true
-
-func die() -> void:
-	super.die()
-	
-	died.emit()

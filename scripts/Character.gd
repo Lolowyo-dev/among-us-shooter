@@ -1,6 +1,8 @@
 class_name Character
 extends CharacterBody2D
 
+signal died()
+
 @export_group("Ruch i Animacja")
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var speed: float = 175.0
 @export_range(0.05, 2.0, 0.05, "suffix:s") var walk_cycle_time: float = 0.3
@@ -220,6 +222,8 @@ func die() -> void:
 		if radius > 0.0:
 			effect.scale = Vector2(1, 1) * (radius / Constants.BASE_EXPLOSION_RADIUS)
 		get_tree().current_scene.add_child(effect)	
+	
+	died.emit()
 	
 	if not is_in_group(Constants.GROUP_PLAYER):
 		queue_free()

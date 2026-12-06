@@ -196,10 +196,6 @@ projectile_data = SubResource("Resource_wp0k4")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1190298278]
 shape = SubResource("RectangleShape2D_g4v7s")
 
-[node name="FireTimer" type="Timer" parent="." unique_id=1321664587]
-wait_time = 2.0
-autostart = true
-
 [node name="HitSound" type="AudioStreamPlayer2D" parent="." unique_id=1209977976]
 stream = ExtResource("22_wrm80")
 pitch_scale = 0.55
@@ -219,5 +215,3 @@ position = Vector2(11, -4)
 [node name="SpriteBottom" type="AnimatedSprite2D" parent="." unique_id=744217028]
 sprite_frames = SubResource("SpriteFrames_g4v7s")
 animation = &"walking_up"
-
-[connection signal="timeout" from="FireTimer" to="." method="_on_fire_timer_timeout"]

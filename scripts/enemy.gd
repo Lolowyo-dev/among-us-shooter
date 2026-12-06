@@ -19,9 +19,16 @@ extends Character
 @export_range(0.0, 100.0, 1.0, "suffix:%") var bullet_damage_variation_percent: float = 0.0
 @export_range(0.0, 100.0, 1.0, "suffix:%") var bullet_speed_variation_percent: float = 0.0
 
-@onready var fire_timer: Timer = $FireTimer
+var target: Character = null:
+	set(value):
+		if target == value:
+			return
+		if target != null and target.died.is_connected(_on_target_died):
+			target.died.disconnect(_on_target_died)
+		target = value
+		if target != null and not target.is_dying:
+			target.died.connect(_on_target_died)
 
-var target: Node2D = null
 var is_chasing: bool = false
 
 var difficulty: DifficultySettings = null
@@ -34,9 +41,8 @@ func _ready() -> void:
 	apply_difficulty()
 	apply_random_variations()
 	
-	if fire_timer != null:
-		fire_timer.wait_time = shoot_cooldown
-		fire_timer.start()
+	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
+	shoot_timer.start(shoot_cooldown)
 
 func apply_difficulty() -> void:
 	if difficulty == null:
@@ -90,11 +96,10 @@ func _physics_process(_delta: float) -> void:
 	var should_chase: bool = false
 	var current_speed: float = speed
 	
-	if target != null and is_instance_valid(target):
-		var is_target_alive: bool = not (target is Character and target.is_dying)
+	if target != null:
 		var to_target: Vector2 = target.global_position - global_position
 		
-		if is_target_alive and to_target.length() <= detection_range:
+		if to_target.length() <= detection_range:
 			should_chase = true
 			direction = to_target.normalized()
 			current_speed = chase_speed
@@ -166,11 +171,18 @@ func get_bullet_direction() -> Vector2:
 			return to_target.normalized()
 	return super.get_bullet_direction()
 
-func _on_fire_timer_timeout() -> void:
-	if is_chasing and target != null and is_instance_valid(target):
+func _on_target_died() -> void:
+	target = null
+	if is_chasing:
+		is_chasing = false
+		update_patrol_center()
+		direction = Vector2.RIGHT if direction.x >= 0.0 else Vector2.LEFT
+
+func _on_shoot_timer_timeout() -> void:
+	if is_chasing and target != null:
 		has_aim_target = true
 		aim_target_position = target.global_position
-		var shoot_dir: Vector2 = (target.global_position - global_position).normalized()
+		var shoot_dir: Vector2 = (aim_target_position - global_position).normalized()
 		shoot(shoot_dir)
 	else:
 		has_aim_target = false

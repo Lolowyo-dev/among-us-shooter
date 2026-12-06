@@ -33,7 +33,7 @@ var target: Character = null:
 		if target != null and target.died.is_connected(_on_target_died):
 			target.died.disconnect(_on_target_died)
 		target = value
-		if target != null and not target.is_dying:
+		if target != null and not target.is_dead():
 			target.died.connect(_on_target_died)
 
 const PATROL_ARRIVAL_RADIUS: float = 8.0
@@ -79,8 +79,8 @@ func apply_difficulty() -> void:
 		return
 	speed *= difficulty.speed_multiplier
 	chase_speed *= difficulty.speed_multiplier
-	max_health = maxi(1, roundi(max_health * difficulty.health_multiplier))
-	health = max_health
+	if health_component != null:
+		health_component.set_max_health(maxi(1, roundi(health_component.max_health * difficulty.health_multiplier)))
 	if difficulty.fire_rate_multiplier > 0.0:
 		shoot_cooldown = maxf(0.1, shoot_cooldown / difficulty.fire_rate_multiplier)
 	if projectile_data != null and difficulty.damage_multiplier != 1.0:
@@ -99,8 +99,8 @@ func apply_random_variations() -> void:
 	chase_speed = _apply_variation(chase_speed, speed_pct)
 	
 	# Maksymalne zdrowie i aktualne życie:
-	max_health = maxi(1, roundi(_apply_variation(max_health, _get_variation(health_variation_percent))))
-	health = max_health
+	if health_component != null:
+		health_component.set_max_health(maxi(1, roundi(_apply_variation(health_component.max_health, _get_variation(health_variation_percent)))))
 	
 	# Zasięg patrolu i wzroku (z zachowaniem histerezy):
 	max_patrol_distance = _apply_variation(max_patrol_distance, _get_variation(patrol_variation_percent))

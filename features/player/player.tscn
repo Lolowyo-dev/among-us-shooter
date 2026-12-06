@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://gnd2stchwec8"]
 
 [ext_resource type="Script" uid="uid://c4gbg27gjb5ag" path="res://features/player/player.gd" id="1_qlg0r"]
+[ext_resource type="Script" path="res://core/components/health_component.gd" id="1_health_comp"]
 [ext_resource type="AudioStream" uid="uid://y7r3pc8s36qq" path="res://assets/audio/Laser_shoot.wav" id="2_qhqgy"]
 [ext_resource type="Resource" path="res://features/combat/player_projectile.tres" id="2_proj_data"]
 [ext_resource type="AudioStream" uid="uid://cvm88oylop3ac" path="res://assets/audio/Hit_hurt.wav" id="3_dqkch"]
@@ -212,3 +213,7 @@ collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1433068258]
 shape = SubResource("RectangleShape2D_g4v7s")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1890112233]
+script = ExtResource("1_health_comp")
+invulnerability_duration = 1.0

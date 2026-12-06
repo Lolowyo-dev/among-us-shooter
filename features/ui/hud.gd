@@ -13,10 +13,11 @@ var ammo_flash_tween: Tween
 func setup(player: Player) -> void:
 	if player == null:
 		return
-	player.health_changed.connect(update_health)
+	if player.health_component != null:
+		player.health_component.health_changed.connect(update_health)
+		update_health(player.health_component.health, player.health_component.max_health)
 	player.ammo_changed.connect(update_ammo)
 	player.ammo_empty.connect(_on_ammo_empty)
-	update_health(player.health, player.max_health)
 	update_ammo(player.ammo, player.max_ammo)
 
 func update_score(val: int) -> void:

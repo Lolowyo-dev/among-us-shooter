@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dp2hrhv3sywmu"]
 
 [ext_resource type="Script" uid="uid://be6d6j77wj7m7" path="res://features/enemies/enemy.gd" id="1_md0e3"]
+[ext_resource type="Script" path="res://core/components/health_component.gd" id="1_health_comp"]
 [ext_resource type="PackedScene" uid="uid://c7a6kepuh1st1" path="res://features/combat/explosion.tscn" id="2_5uy6h"]
 [ext_resource type="Resource" path="res://features/combat/enemy_projectile.tres" id="3_proj_data"]
 [ext_resource type="Texture2D" uid="uid://dmgmkanqarqow" path="res://assets/enemy/enemy_upper_right_01.png" id="4_5uy6h"]
@@ -204,3 +205,6 @@ position = Vector2(11, -4)
 [node name="SpriteBottom" type="AnimatedSprite2D" parent="." unique_id=744217028]
 sprite_frames = SubResource("SpriteFrames_g4v7s")
 animation = &"walking_up"
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1890112244]
+script = ExtResource("1_health_comp")

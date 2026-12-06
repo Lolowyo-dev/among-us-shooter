@@ -7,9 +7,9 @@ signal died()
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var speed: float = 175.0
 @export_range(0.05, 2.0, 0.05, "suffix:s") var walk_cycle_time: float = 0.3
 
-@export_group("Zdrowie i Efekty")
-@export_range(1, 10000, 1) var max_health: int = 100
+@export_group("Efekty i Nietykalność")
 @export var explosion_scene: PackedScene
+@export_range(0.02, 0.5, 0.02, "suffix:s") var blink_interval: float = 0.1
 
 @export_group("Walka / Pocisk")
 @export_range(0.05, 5.0, 0.05, "suffix:s") var shoot_cooldown: float = 0.35
@@ -17,6 +17,7 @@ signal died()
 @export var fire_point_up_offset: Vector2 = Vector2(0.0, -14.0)
 @export var fire_point_down_offset: Vector2 = Vector2(0.0, -4.0)
 
+@onready var health_component: HealthComponent = $HealthComponent
 @onready var sprite_upper: AnimatedSprite2D = $SpriteUpper
 @onready var sprite_bottom: AnimatedSprite2D = $SpriteBottom
 @onready var fire_point: Marker2D = $SpriteUpper/FirePoint
@@ -25,6 +26,7 @@ signal died()
 @onready var hit_sound: AudioStreamPlayer2D = get_node_or_null("HitSound")
 @onready var glow: Sprite2D = get_node_or_null("Glow")
 var glow_tween: Tween
+var blink_tween: Tween
 var shoot_timer: Timer
 enum ShootPhase { IDLE, CLOSING_EYE, OPENING_EYE }
 
@@ -35,12 +37,10 @@ const GLOW_FADE_DURATION: float = 0.4
 var shoot_phase: ShootPhase = ShootPhase.IDLE
 var current_shoot_anim: String = ""
 
-var health: int = 100
 var direction: Vector2 = Vector2.RIGHT
 var look_direction: Vector2 = Vector2.RIGHT
 var current_dir_name: String = "side"
 var is_shooting: bool = false
-var is_dying: bool = false
 var start_position: Vector2
 
 var base_fire_point: Vector2 = Vector2.ZERO
@@ -52,14 +52,18 @@ func _ready() -> void:
 	if fire_point:
 		base_fire_point = fire_point.position
 	
-	health = max_health
-	
 	shoot_timer = Timer.new()
 	shoot_timer.one_shot = true
 	add_child(shoot_timer)
 	
 	if sprite_upper:
 		sprite_upper.animation_finished.connect(_on_sprite_upper_animation_finished)
+	if health_component:
+		health_component.damaged.connect(_on_health_damaged)
+		health_component.healed.connect(_on_health_healed)
+		health_component.invulnerability_started.connect(_start_invulnerability_blink)
+		health_component.invulnerability_ended.connect(_stop_invulnerability_visuals)
+		health_component.died.connect(_on_health_died)
 
 func update_animations(move_dir: Vector2, aiming_dir: Vector2 = Vector2.ZERO) -> void:
 	var is_aiming: bool = (aiming_dir != Vector2.ZERO)
@@ -96,8 +100,11 @@ func update_animations(move_dir: Vector2, aiming_dir: Vector2 = Vector2.ZERO) ->
 	if shoot_phase == ShootPhase.IDLE:
 		sprite_upper.play("idle_" + current_dir_name)
 
+func is_dead() -> bool:
+	return health_component != null and health_component.is_dead
+
 func can_shoot() -> bool:
-	return not is_dying and projectile_data != null and projectile_data.scene != null and shoot_timer.is_stopped()
+	return not is_dead() and projectile_data != null and projectile_data.scene != null and shoot_timer.is_stopped()
 
 func shoot(shoot_dir: Vector2) -> void:
 	if not can_shoot():
@@ -179,15 +186,28 @@ func show_glow(color: Color) -> void:
 	glow_tween.tween_property(glow, "modulate:a", 0.0, GLOW_FADE_DURATION)
 
 func take_damage(amount: int) -> void:
-	if is_dying:
-		return
-	health = max(0, health - amount)
-	if health <= 0:
-		die()
-		return
+	if health_component:
+		health_component.take_damage(amount)
+
+func _on_health_damaged(_amount: int) -> void:
 	show_glow(Color.RED)
 	if hit_sound:
 		hit_sound.play()
+
+func _on_health_healed(_amount: int) -> void:
+	show_glow(Color.GREEN)
+
+func _start_invulnerability_blink() -> void:
+	if blink_tween and blink_tween.is_valid():
+		blink_tween.kill()
+	blink_tween = create_tween().set_loops()
+	blink_tween.tween_property(self, "modulate:a", 0.3, blink_interval)
+	blink_tween.tween_property(self, "modulate:a", 1.0, blink_interval)
+
+func _stop_invulnerability_visuals() -> void:
+	if blink_tween and blink_tween.is_valid():
+		blink_tween.kill()
+	modulate.a = 1.0
 
 func get_sprite_radius() -> float:
 	return Constants.BASE_SPRITE_RADIUS * scale.x
@@ -196,12 +216,10 @@ func clamp_to_map_bounds() -> void:
 	if map_bounds != null:
 		global_position = map_bounds.clamp_position(global_position, get_sprite_radius())
 
-func die() -> void:
-	if is_dying:
-		return
-	is_dying = true
+func _on_health_died() -> void:
 	shoot_phase = ShootPhase.IDLE
 	is_shooting = false
+	_stop_invulnerability_visuals()
 	
 	if glow_tween and glow_tween.is_valid():
 		glow_tween.kill()

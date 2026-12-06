@@ -42,13 +42,19 @@ func go_to_main_menu() -> void:
 var map_bounds: Rect2
 
 func calculate_bounds(ground: TileMapLayer) -> void:
+	map_bounds = Rect2()
 	if ground != null and ground.tile_set != null:
 		var used_rect: Rect2i = ground.get_used_rect()
 		var tile_size: Vector2i = ground.tile_set.tile_size
 		map_bounds.position = Vector2(used_rect.position * tile_size) * ground.scale + ground.global_position
 		map_bounds.size = Vector2(used_rect.size * tile_size) * ground.scale
 
-func get_random_map_position(margin: float = 32.0) -> Vector2:
-	var rand_x: float = randf_range(map_bounds.position.x + margin, map_bounds.end.x - margin)
-	var rand_y: float = randf_range(map_bounds.position.y + margin, map_bounds.end.y - margin)
-	return Vector2(rand_x, rand_y)
+func get_random_map_position(margin: float = Constants.DEFAULT_SPAWN_MARGIN) -> Vector2:
+	if not map_bounds.has_area():
+		return Vector2.ZERO
+	var center: Vector2 = map_bounds.get_center()
+	var min_x: float = minf(map_bounds.position.x + margin, center.x)
+	var max_x: float = maxf(map_bounds.end.x - margin, center.x)
+	var min_y: float = minf(map_bounds.position.y + margin, center.y)
+	var max_y: float = maxf(map_bounds.end.y - margin, center.y)
+	return Vector2(randf_range(min_x, max_x), randf_range(min_y, max_y))

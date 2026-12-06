@@ -19,9 +19,8 @@ Dynamiczna gra strzelankowa 2D stworzona w silniku **Godot Engine 4.x** (Forward
 
 ## Struktura projektu
 
-Standardowa podzielona na:
+Projekt podzielony jest domenowo (feature-based):
 
-- `assets/`
-- `scenes/`
-- `scripts/`
-- `resources/`
+- `core/` — autoload (`GameState`), globalne stałe, `MapBounds`, komponenty (`HealthComponent`) i zasoby trudności (`DifficultySettings`)
+- `features/` — moduły gry (`arena/`, `shared/`, `player/`, `enemies/`, `combat/`, `pickups/`, `ui/`)
+- `assets/` — zasoby graficzne, audio, kafelki i źródła `.piskel` (`assets/source/`)

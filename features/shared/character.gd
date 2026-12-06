@@ -46,6 +46,12 @@ var start_position: Vector2
 var base_fire_point: Vector2 = Vector2.ZERO
 
 var map_bounds: MapBounds = null
+var projectiles_container: Node = null
+var effects_container: Node = null
+
+func set_spawn_containers(projectiles: Node, effects: Node) -> void:
+	projectiles_container = projectiles
+	effects_container = effects
 
 func _ready() -> void:
 	start_position = global_position
@@ -157,7 +163,9 @@ func spawn_bullet() -> void:
 	
 	bullet.global_position = fire_point.global_position
 	bullet.setup(projectile_data, get_bullet_direction())
-	get_tree().current_scene.add_child(bullet)
+	var parent: Node = projectiles_container if is_instance_valid(projectiles_container) else get_tree().current_scene
+	if parent != null:
+		parent.add_child(bullet)
 	
 	if shoot_sound:
 		shoot_sound.play()
@@ -241,7 +249,9 @@ func _on_health_died() -> void:
 		effect.global_position = global_position
 		if radius > 0.0:
 			effect.scale = Vector2(1, 1) * (radius / Constants.BASE_EXPLOSION_RADIUS)
-		get_tree().current_scene.add_child(effect)	
+		var parent: Node = effects_container if is_instance_valid(effects_container) else get_tree().current_scene
+		if parent != null:
+			parent.add_child(effect)
 	
 	died.emit()
 	

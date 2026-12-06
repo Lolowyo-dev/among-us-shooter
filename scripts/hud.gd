@@ -8,6 +8,8 @@ extends CanvasLayer
 @onready var ammo_bar: ProgressBar = %AmmoBar
 @onready var timer_label: Label = %TimerLabel
 
+var ammo_flash_tween: Tween
+
 func _ready() -> void:
 	GameState.score_changed.connect(update_score)
 	update_score(GameState.score)
@@ -17,6 +19,7 @@ func setup(player: Player) -> void:
 		return
 	player.health_changed.connect(update_health)
 	player.ammo_changed.connect(update_ammo)
+	player.ammo_empty.connect(_on_ammo_empty)
 	update_health(player.health, player.max_health)
 	update_ammo(player.ammo, player.max_ammo)
 
@@ -32,6 +35,13 @@ func update_ammo(current: int, max_ammo: int) -> void:
 	ammo_label.text = "%d / %d" % [current, max_ammo]
 	ammo_bar.max_value = max_ammo
 	ammo_bar.value = current
+
+func _on_ammo_empty() -> void:
+	if ammo_flash_tween and ammo_flash_tween.is_valid():
+		ammo_flash_tween.kill()
+	ammo_bar.modulate = Color.ORANGE_RED
+	ammo_flash_tween = create_tween()
+	ammo_flash_tween.tween_property(ammo_bar, "modulate", Color.WHITE, 0.25)
 
 func update_timer(seconds_left: float) -> void:
 	var total_seconds: int = ceili(maxf(0.0, seconds_left))

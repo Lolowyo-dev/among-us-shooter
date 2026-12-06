@@ -11,16 +11,18 @@ signal menu_requested
 
 func _ready() -> void:
 	hide()
+	if title_label.label_settings != null:
+		title_label.label_settings = title_label.label_settings.duplicate()
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
 	menu_button.pressed.connect(func() -> void: menu_requested.emit())
 
 func show_screen(is_victory: bool, final_score: int) -> void:
-	if is_victory:
-		title_label.text = "ZWYCIĘSTWO!"
-		title_label.label_settings.font_color = Color.GOLD
+	var title_color: Color = Color.GOLD if is_victory else Color.INDIAN_RED
+	title_label.text = "ZWYCIĘSTWO!" if is_victory else "KONIEC GRY"
+	if title_label.label_settings != null:
+		title_label.label_settings.font_color = title_color
 	else:
-		title_label.text = "KONIEC GRY"
-		title_label.label_settings.font_color = Color.INDIAN_RED
+		title_label.add_theme_color_override("font_color", title_color)
 	
 	score_label.text = "Wynik: %d" % final_score
 	show()

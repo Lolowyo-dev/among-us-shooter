@@ -40,6 +40,7 @@ func _setup_difficulty_slider() -> void:
 	
 	difficulty_slider.value = start_index
 	difficulty_slider.value_changed.connect(_on_difficulty_changed)
+	difficulty_slider.resized.connect(_update_slider_value_position)
 	_on_difficulty_changed(start_index)
 	_update_slider_value_position.call_deferred()
 
@@ -55,6 +56,7 @@ func _update_slider_value_position() -> void:
 	var ratio: float = 0.0
 	if difficulty_slider.max_value > difficulty_slider.min_value:
 		ratio = (difficulty_slider.value - difficulty_slider.min_value) / (difficulty_slider.max_value - difficulty_slider.min_value)
-	var grabber_width: float = difficulty_slider.get_theme_icon("grabber").get_width()
+	var grabber: Texture2D = difficulty_slider.get_theme_icon("grabber")
+	var grabber_width: float = grabber.get_width() if grabber != null else 0.0
 	var center_x: float = (grabber_width * 0.5) + ratio * (difficulty_slider.size.x - grabber_width)
 	difficulty_value_label.position.x = center_x - (difficulty_value_label.size.x * 0.5)

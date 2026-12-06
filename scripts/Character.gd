@@ -12,6 +12,8 @@ extends CharacterBody2D
 @export_group("Walka / Pocisk")
 @export_range(0.05, 5.0, 0.05, "suffix:s") var shoot_cooldown: float = 0.35
 @export var projectile_data: ProjectileData
+@export var fire_point_up_offset: Vector2 = Vector2(0.0, -14.0)
+@export var fire_point_down_offset: Vector2 = Vector2(0.0, -4.0)
 
 const BASE_SPEED: float = 175.0
 
@@ -106,8 +108,7 @@ func shoot(shoot_dir: Vector2) -> void:
 			current_dir_name = "up" if shoot_dir.y < 0 else "down"
 			sprite_upper.flip_h = false
 			sprite_bottom.flip_h = false
-			var vertical_dist: float = absf(base_fire_point.x)
-			fire_point.position = Vector2(0.0, -vertical_dist) if shoot_dir.y < 0 else Vector2(0.0, vertical_dist)
+			fire_point.position = fire_point_up_offset if shoot_dir.y < 0 else fire_point_down_offset
 		else:
 			current_shoot_anim = "shoot_side"
 			current_dir_name = "side"
@@ -128,6 +129,9 @@ func shoot(shoot_dir: Vector2) -> void:
 	shoot_phase = ShootPhase.CLOSING_EYE
 	sprite_upper.play(current_shoot_anim)
 
+func get_bullet_direction() -> Vector2:
+	return look_direction
+
 func spawn_bullet() -> void:
 	if projectile_data == null or projectile_data.scene == null:
 		return
@@ -138,7 +142,7 @@ func spawn_bullet() -> void:
 		return
 	
 	bullet.global_position = fire_point.global_position
-	bullet.setup(projectile_data, look_direction)
+	bullet.setup(projectile_data, get_bullet_direction())
 	get_tree().current_scene.add_child(bullet)
 	
 	if shoot_sound:

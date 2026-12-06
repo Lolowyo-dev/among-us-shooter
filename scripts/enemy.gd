@@ -26,6 +26,9 @@ var is_chasing: bool = false
 
 var difficulty: DifficultySettings = null
 
+var has_aim_target: bool = false
+var aim_target_position: Vector2 = Vector2.ZERO
+
 func _ready() -> void:
 	super._ready()
 	apply_difficulty()
@@ -156,9 +159,19 @@ func die() -> void:
 	GameState.add_score(1)
 	super.die()
 
+func get_bullet_direction() -> Vector2:
+	if has_aim_target and fire_point != null:
+		var to_target: Vector2 = aim_target_position - fire_point.global_position
+		if to_target != Vector2.ZERO and to_target.dot(look_direction) > 0.0:
+			return to_target.normalized()
+	return super.get_bullet_direction()
+
 func _on_fire_timer_timeout() -> void:
 	if is_chasing and target != null and is_instance_valid(target):
+		has_aim_target = true
+		aim_target_position = target.global_position
 		var shoot_dir: Vector2 = (target.global_position - global_position).normalized()
 		shoot(shoot_dir)
 	else:
+		has_aim_target = false
 		shoot(direction)

@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://cpk7vst7tcunv" path="res://scenes/medkit.tscn" id="4_vcsgt"]
 [ext_resource type="PackedScene" uid="uid://cw05ufudsjc5w" path="res://scenes/ammo_pickup.tscn" id="5_c01mt"]
 [ext_resource type="PackedScene" uid="uid://blr7jchly28c" path="res://scenes/pause_menu.tscn" id="7_eb6dy"]
-[ext_resource type="PackedScene" uid="uid://dp2hrhv3sywmu" path="res://scenes/enemy.tscn" id="9_85g3d"]
 [ext_resource type="PackedScene" uid="uid://bplrli3sgsa1w" path="res://scenes/game_over_screen.tscn" id="10_choun"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rwgxs"]
@@ -1371,11 +1370,9 @@ visible = false
 
 [node name="Player" parent="." unique_id=1354506166 instance=ExtResource("2_rvslj")]
 position = Vector2(476, 279)
+scale = Vector2(5, 5)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1296387976]
 zoom = Vector2(2, 2)
-
-[node name="BigEnemyTest" parent="." unique_id=34161637 instance=ExtResource("9_85g3d")]
-scale = Vector2(5, 5)
 
 [connection signal="timeout" from="PickupSpawnTimer" to="." method="_on_pickup_spawn_timer_timeout"]

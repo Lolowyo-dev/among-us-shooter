@@ -199,11 +199,11 @@ texture = SubResource("GradientTexture2D_g4v7s")
 
 [node name="SpriteUpper" type="AnimatedSprite2D" parent="." unique_id=2020554994]
 sprite_frames = SubResource("SpriteFrames_g4v7s")
-animation = &"idle_side"
+animation = &"shoot_down"
 
 [node name="FirePoint" type="Marker2D" parent="SpriteUpper" unique_id=105244640]
 position = Vector2(11, -4)
 
 [node name="SpriteBottom" type="AnimatedSprite2D" parent="." unique_id=52725859]
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-animation = &"walking_down"
+animation = &"idle_side"

@@ -9,6 +9,9 @@ extends Character
 @export_range(0.0, 1500.0, 10.0, "suffix:px") var lose_target_range: float = 280.0
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var chase_speed: float = 110.0
 
+@export_group("Walka / Kontakt")
+@export_range(0, 1000, 1) var contact_damage: int = 20
+
 @export_group("Losowość / Wariancja")
 @export_range(0.0, 100.0, 1.0, "suffix:%") var general_variation_percent: float = 0.0
 @export_subgroup("Szczegółowe (1 = ogólna, 0 = brak)")
@@ -69,6 +72,8 @@ func apply_difficulty() -> void:
 	if projectile_data != null and difficulty.damage_multiplier != 1.0:
 		projectile_data = projectile_data.duplicate()
 		projectile_data.damage = maxi(1, roundi(projectile_data.damage * difficulty.damage_multiplier))
+		if contact_damage > 0:
+			contact_damage = maxi(1, roundi(contact_damage * difficulty.damage_multiplier))
 
 func apply_random_variations() -> void:
 	# Wielkość (skala):
@@ -143,15 +148,8 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	clamp_to_map_bounds()
 	
-	for i in get_slide_collision_count():
-		var col := get_slide_collision(i)
-		var collider := col.get_collider()
-		if collider is Player:
-			collider.take_damage(collider.health)
-			break
-		if not is_chasing:
-			_pick_new_patrol_target()
-			break
+	if not is_chasing and get_slide_collision_count() > 0:
+		_pick_new_patrol_target()
 
 func _pick_new_patrol_target() -> void:
 	if max_patrol_distance <= 0.0:

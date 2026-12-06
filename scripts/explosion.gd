@@ -1,15 +1,21 @@
 extends Node2D
 
+@export_group("Efekt")
+@export_range(0.05, 5.0, 0.05, "suffix:s") var fade_duration: float = 0.4
+@export_range(0.0, 5.0, 0.05, "suffix:s") var fade_delay: float = 0.15
+
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var audio_player: AudioStreamPlayer = $AudioStreamPlayer
+@onready var audio_player: AudioStreamPlayer2D = $AudioStreamPlayer
 
 func _ready() -> void:
+	var fade_tween: Tween = null
 	if sprite:
-		var tween := create_tween()
-		tween.tween_property(sprite, "modulate:a", 0.0, 0.4).set_delay(0.15)
+		fade_tween = create_tween()
+		fade_tween.tween_property(sprite, "modulate:a", 0.0, fade_duration).set_delay(fade_delay)
 	
-	if audio_player:
+	if audio_player and audio_player.stream != null:
 		audio_player.finished.connect(queue_free)
+	elif fade_tween != null:
+		fade_tween.finished.connect(queue_free)
 	else:
-		var timer := get_tree().create_timer(0.6)
-		timer.timeout.connect(queue_free)
+		queue_free()

@@ -36,8 +36,13 @@ var is_shooting: bool = false
 var is_dying: bool = false
 var start_position: Vector2
 
+var base_fire_point: Vector2 = Vector2.ZERO
+
 func _ready() -> void:
 	start_position = global_position
+	if fire_point:
+		base_fire_point = fire_point.position
+	
 	health = max_health
 	
 	shoot_timer = Timer.new()
@@ -101,18 +106,19 @@ func shoot(shoot_dir: Vector2) -> void:
 			current_dir_name = "up" if shoot_dir.y < 0 else "down"
 			sprite_upper.flip_h = false
 			sprite_bottom.flip_h = false
-			fire_point.position = Vector2(0, -11) if shoot_dir.y < 0 else Vector2(0, 11)
+			var vertical_dist: float = absf(base_fire_point.x)
+			fire_point.position = Vector2(0.0, -vertical_dist) if shoot_dir.y < 0 else Vector2(0.0, vertical_dist)
 		else:
 			current_shoot_anim = "shoot_side"
 			current_dir_name = "side"
 			var is_left: bool = shoot_dir.x < 0
 			sprite_upper.flip_h = is_left
 			sprite_bottom.flip_h = is_left
-			fire_point.position = Vector2(11 * sign(shoot_dir.x), -4) 
+			fire_point.position = Vector2(absf(base_fire_point.x) * sign(shoot_dir.x), base_fire_point.y)
 	
 	var frames: int = sprite_upper.sprite_frames.get_frame_count(current_shoot_anim)
 	
-	var half_time: float = minf(shoot_cooldown * 0.45, 0.25)
+	var half_time: float = minf(shoot_cooldown * Constants.SHOOT_ANIM_HALF_RATIO, Constants.SHOOT_ANIM_MAX_HALF_TIME)
 	var fps: float = sprite_upper.sprite_frames.get_animation_speed(current_shoot_anim)
 	if fps > 0.0 and half_time > 0.0:
 		sprite_upper.speed_scale = (frames / fps) / half_time
@@ -157,19 +163,20 @@ func show_glow(color: Color) -> void:
 	if glow_tween and glow_tween.is_valid():
 		glow_tween.kill()
 	
-	glow.modulate = Color(color.r, color.g, color.b, 0.75)
+	glow.modulate = Color(color.r, color.g, color.b, Constants.GLOW_INITIAL_ALPHA)
 	glow_tween = create_tween()
-	glow_tween.tween_property(glow, "modulate:a", 0.0, 0.4)
+	glow_tween.tween_property(glow, "modulate:a", 0.0, Constants.GLOW_FADE_DURATION)
 
 func take_damage(amount: int) -> void:
 	if is_dying:
 		return
 	health = max(0, health - amount)
+	if health <= 0:
+		die()
+		return
 	show_glow(Color.RED)
 	if hit_sound:
 		hit_sound.play()
-	if health <= 0:
-		die()
 
 func get_sprite_radius() -> float:
 	return Constants.BASE_SPRITE_RADIUS * scale.x
@@ -206,12 +213,9 @@ func die() -> void:
 		var radius: float = get_sprite_radius()
 		var effect := explosion_scene.instantiate()
 		effect.global_position = global_position
-		if radius:
+		if radius > 0.0:
 			effect.scale = Vector2(1, 1) * (radius / Constants.BASE_EXPLOSION_RADIUS)
-		get_tree().current_scene.add_child(effect)
-	
-	if hit_sound:
-		hit_sound.play()
+		get_tree().current_scene.add_child(effect)	
 	
 	if not is_in_group(Constants.GROUP_PLAYER):
 		queue_free()

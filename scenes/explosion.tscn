@@ -24,6 +24,6 @@ script = ExtResource("1_17npe")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=658396788]
 texture = SubResource("NoiseTexture2D_yf5fn")
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=248863293]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer2D" parent="." unique_id=367951646]
 stream = ExtResource("2_nfeox")
 autoplay = true

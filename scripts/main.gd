@@ -8,6 +8,7 @@ extends Node2D
 @export_range(0.0, 200.0, 4.0, "suffix:px") var min_pickup_spacing: float = 28.0
 
 @onready var ground: TileMapLayer = $Ground
+@onready var walls: TileMapLayer = get_node_or_null("Walls")
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
 @onready var game_over_screen: GameOverScreen = $GameOverScreen
@@ -110,6 +111,8 @@ func _get_safe_spawn_position(margin: float, min_player_dist: float, avoid_picku
 	
 	for attempt in Constants.SPAWN_MAX_ATTEMPTS:
 		var candidate: Vector2 = map_bounds.get_random_position(margin)
+		if not _is_free_of_walls(candidate):
+			continue
 		var player_dist: float = candidate.distance_to(player.global_position) if player != null else min_player_dist
 		if player_dist > best_player_dist:
 			best_player_dist = player_dist
@@ -125,6 +128,17 @@ func _get_safe_spawn_position(margin: float, min_player_dist: float, avoid_picku
 			return candidate
 	
 	return best_pos
+
+func _is_free_of_walls(pos: Vector2) -> bool:
+	if walls == null:
+		return true
+	var cell: Vector2i = walls.local_to_map(walls.to_local(pos))
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			var tile_data: TileData = walls.get_cell_tile_data(cell + Vector2i(dx, dy))
+			if tile_data != null and tile_data.get_collision_polygons_count(0) > 0:
+				return false
+	return true
 
 func _on_player_died() -> void:
 	if GameState.is_game_ended:

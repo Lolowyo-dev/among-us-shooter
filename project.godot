@@ -22,7 +22,6 @@ GameState="*uid://dmukca8dnur0q"
 [display]
 
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [input]
 

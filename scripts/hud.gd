@@ -35,6 +35,6 @@ func update_ammo(current: int, max_ammo: int) -> void:
 
 func update_timer(seconds_left: float) -> void:
 	var total_seconds: int = ceili(maxf(0.0, seconds_left))
-	var minutes: int = total_seconds / 60
+	var minutes: int = floori(total_seconds / 60.0)
 	var seconds: int = total_seconds % 60
 	timer_label.text = "%d:%02d" % [minutes, seconds]

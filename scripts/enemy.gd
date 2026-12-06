@@ -60,6 +60,17 @@ func _ready() -> void:
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
 	shoot_timer.start(shoot_cooldown)
 
+func setup(target_player: Character, diff: DifficultySettings, arena: MapBounds) -> void:
+	target = target_player
+	map_bounds = arena
+	if diff != null and difficulty == null:
+		difficulty = diff
+		if is_node_ready():
+			apply_difficulty()
+			shoot_timer.start(shoot_cooldown)
+	if is_node_ready():
+		_pick_new_patrol_target()
+
 func apply_difficulty() -> void:
 	if difficulty == null:
 		return
@@ -158,31 +169,17 @@ func _pick_new_patrol_target() -> void:
 	var angle: float = randf_range(0.0, TAU)
 	var dist: float = randf_range(max_patrol_distance * 0.25, max_patrol_distance)
 	var candidate: Vector2 = start_position + Vector2.from_angle(angle) * dist
-	if GameState.map_bounds.has_area():
-		var radius: float = get_sprite_radius()
-		var min_x: float = GameState.map_bounds.position.x + radius
-		var max_x: float = GameState.map_bounds.end.x - radius
-		var min_y: float = GameState.map_bounds.position.y + radius
-		var max_y: float = GameState.map_bounds.end.y - radius
-		candidate.x = clampf(candidate.x, minf(min_x, max_x), maxf(min_x, max_x))
-		candidate.y = clampf(candidate.y, minf(min_y, max_y), maxf(min_y, max_y))
+	if map_bounds != null:
+		candidate = map_bounds.clamp_position(candidate, get_sprite_radius())
 	patrol_target = candidate
 	if patrol_timer != null:
 		patrol_timer.start(randf_range(PATROL_MIN_WAIT, PATROL_MAX_WAIT))
 
 func update_patrol_center() -> void:
-	if not GameState.map_bounds.has_area():
+	if map_bounds != null and map_bounds.has_area():
+		start_position = map_bounds.clamp_position(global_position, get_sprite_radius())
+	else:
 		start_position = global_position
-		return
-	
-	var radius: float = get_sprite_radius()
-	var min_x: float = GameState.map_bounds.position.x + radius
-	var max_x: float = GameState.map_bounds.end.x - radius
-	var min_y: float = GameState.map_bounds.position.y + radius
-	var max_y: float = GameState.map_bounds.end.y - radius
-	
-	start_position.x = clampf(global_position.x, min_x, max_x)
-	start_position.y = clampf(global_position.y, min_y, max_y)
 
 func die() -> void:
 	GameState.add_score(1)

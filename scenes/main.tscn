@@ -1357,7 +1357,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAqABMAAAAgAAAAAAAtABMAAAABAAAAAAAtABM
 tile_set = SubResource("TileSet_g4v7s")
 
 [node name="PickupSpawnTimer" type="Timer" parent="." unique_id=1901542421]
-wait_time = 8.0
+wait_time = 4.0
 autostart = true
 
 [node name="HUD" parent="." unique_id=594576337 instance=ExtResource("1_c01mt")]
@@ -1370,8 +1370,5 @@ visible = false
 
 [node name="Player" parent="." unique_id=1354506166 instance=ExtResource("2_rvslj")]
 position = Vector2(450, 250)
-
-[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1296387976]
-zoom = Vector2(2, 2)
 
 [connection signal="timeout" from="PickupSpawnTimer" to="." method="_on_pickup_spawn_timer_timeout"]

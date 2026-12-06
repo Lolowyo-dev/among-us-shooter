@@ -6,7 +6,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jvvnm"]
 size = Vector2(8, 10)
 
-[node name="AmmoPickup" type="Area2D" unique_id=414986738]
+[node name="AmmoPickup" type="Area2D" unique_id=414986738 groups=["pickups"]]
 z_index = 1
 collision_layer = 32
 collision_mask = 2

@@ -31,11 +31,11 @@ func _ready() -> void:
 	ammo_changed.emit(ammo, max_ammo)
 
 func set_camera_limits() -> void:
-	if camera_2d != null and GameState.map_bounds.has_area():
-		camera_2d.limit_top = int(GameState.map_bounds.position.y)
-		camera_2d.limit_left = int(GameState.map_bounds.position.x)
-		camera_2d.limit_right = int(GameState.map_bounds.end.x)
-		camera_2d.limit_bottom = int(GameState.map_bounds.end.y)
+	if camera_2d != null and map_bounds != null and map_bounds.has_area():
+		camera_2d.limit_top = int(map_bounds.rect.position.y)
+		camera_2d.limit_left = int(map_bounds.rect.position.x)
+		camera_2d.limit_right = int(map_bounds.rect.end.x)
+		camera_2d.limit_bottom = int(map_bounds.rect.end.y)
 
 func _physics_process(_delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")

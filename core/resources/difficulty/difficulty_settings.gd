@@ -21,7 +21,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var wave_damage_growth: float = 0.10
 @export_range(0.0, 0.5, 0.01) var wave_speed_growth: float = 0.05
 @export_range(0.0, 0.5, 0.01) var wave_fire_rate_growth: float = 0.05
-@export_range(1.0, 5.0, 0.1, "suffix:×") var max_speed_wave_scale: float = 1.8
+@export_range(1.0, 5.0, 0.1, "suffix:×") var max_speed_wave_scale: float = 1.5
 @export_range(1.0, 5.0, 0.1, "suffix:×") var max_fire_rate_wave_scale: float = 2.0
 
 func create_wave_copy(wave_number: int) -> DifficultySettings:

@@ -5,6 +5,7 @@ extends Area2D
 @export_range(10.0, 2000.0, 10.0, "suffix:px/s") var BASE_SPEED: float = 150.0
 @export_range(50.0, 5000.0, 25.0, "suffix:px") var BASE_DISTANCE: float = 500.0
 @export_range(1.0, 1000.0, 1.0) var BASE_DAMAGE: float = 20.0
+@export_range(0.5, 30.0, 0.5, "suffix:s") var BASE_LIFETIME: float = 3.0
 
 enum TargetFaction { ENEMIES, PLAYER }
 
@@ -14,12 +15,23 @@ enum TargetFaction { ENEMIES, PLAYER }
 var speed: float = BASE_SPEED
 var max_distance: float = BASE_DISTANCE
 var damage: int = int(BASE_DAMAGE)
+var lifetime: float = BASE_LIFETIME
 
 var direction: Vector2 = Vector2.RIGHT
 var traveled_distance: float = 0.0
 
 func _ready() -> void:
 	rotation = direction.angle()
+	
+	var bullet_group: StringName = Constants.GROUP_ENEMY_BULLETS if target_faction == TargetFaction.PLAYER else Constants.GROUP_PLAYER_BULLETS
+	add_to_group(bullet_group)
+	
+	var lifetime_timer := Timer.new()
+	lifetime_timer.one_shot = true
+	lifetime_timer.wait_time = lifetime
+	lifetime_timer.timeout.connect(queue_free)
+	add_child(lifetime_timer)
+	lifetime_timer.start()
 
 func _physics_process(delta: float) -> void:
 	var move_step: float = speed * delta
@@ -38,6 +50,7 @@ func setup(data: ProjectileData, shoot_direction: Vector2) -> void:
 	damage = data.damage
 	speed = data.speed
 	max_distance = data.max_distance
+	lifetime = data.lifetime
 	
 	var final_scale: float = data.scale
 	if data.scale_by_damage and data.damage > 0:

@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var ammo_label: Label = %AmmoLabel
 @onready var ammo_bar: ProgressBar = %AmmoBar
 @onready var timer_label: Label = %TimerLabel
+@onready var wave_label: Label = %WaveLabel
 
 var ammo_flash_tween: Tween
 
@@ -45,3 +46,6 @@ func update_timer(seconds_left: float) -> void:
 	var minutes: int = floori(total_seconds / 60.0)
 	var seconds: int = total_seconds % 60
 	timer_label.text = "%d:%02d" % [minutes, seconds]
+
+func update_wave(wave_number: int) -> void:
+	wave_label.text = "Fala %d" % wave_number

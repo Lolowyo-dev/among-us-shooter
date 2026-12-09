@@ -7,6 +7,7 @@ const MENU_SCENE_UID: String = "uid://dmy66mlosobmt"
 const DEFAULT_DIFFICULTY_UID: String = "uid://dy65cl0ggjlqd"
 
 var is_game_ended: bool = false
+var total_time: float = 0.0
 
 var score: int = 0:
 	set(value):
@@ -23,9 +24,13 @@ func get_difficulty() -> DifficultySettings:
 func add_score(points: int = 1) -> void:
 	score += points
 
+func add_play_time(delta: float) -> void:
+	total_time += delta
+
 func reset_game() -> void:
 	score = 0
 	is_game_ended = false
+	total_time = 0.0
 
 func restart_game() -> void:
 	reset_game()

@@ -19,9 +19,10 @@ func _ready() -> void:
 	_wave_timer.timeout.connect(_on_wave_timer_timeout)
 	add_child(_wave_timer)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if GameState.is_game_ended or phase != Phase.COMBAT or _wave_timer == null or _wave_timer.is_stopped():
 		return
+	GameState.add_play_time(delta)
 	time_updated.emit(_wave_timer.time_left)
 
 func setup(base_difficulty: DifficultySettings) -> void:

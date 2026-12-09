@@ -51,7 +51,7 @@ theme_override_constants/separation = 14
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1295821815]
 unique_name_in_owner = true
 layout_mode = 2
-text = "GAME OVER!"
+text = "KONIEC GRY!"
 label_settings = SubResource("LabelSettings_57qmd")
 horizontal_alignment = 1
 
@@ -59,6 +59,13 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 text = "Score: 0"
+label_settings = SubResource("LabelSettings_g4v7s")
+horizontal_alignment = 1
+
+[node name="WaveLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=720051101]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Dotarto do fali: 1"
 label_settings = SubResource("LabelSettings_g4v7s")
 horizontal_alignment = 1
 

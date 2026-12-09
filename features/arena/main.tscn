@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://blr7jchly28c" path="res://features/ui/pause_menu.tscn" id="7_eb6dy"]
 [ext_resource type="PackedScene" uid="uid://bplrli3sgsa1w" path="res://features/ui/game_over_screen.tscn" id="10_choun"]
 [ext_resource type="Script" uid="uid://kw7f5r6alyuc" path="res://features/arena/enemy_spawner.gd" id="11_enspw"]
+[ext_resource type="PackedScene" uid="uid://drk4w60th0bib" path="res://features/ui/shop_screen.tscn" id="12_mtgd1"]
 [ext_resource type="Script" uid="uid://diba1x05jn6ft" path="res://features/arena/pickup_spawner.gd" id="12_pcksp"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tipki"]
@@ -1468,4 +1469,7 @@ autostart = true
 visible = false
 
 [node name="PauseMenu" parent="." unique_id=492065703 instance=ExtResource("7_eb6dy")]
+visible = false
+
+[node name="ShopScreen" parent="." unique_id=1226252697 instance=ExtResource("12_mtgd1")]
 visible = false

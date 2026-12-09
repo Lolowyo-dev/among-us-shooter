@@ -14,10 +14,11 @@ const END_SCREEN_DELAY: float = 0.8
 @onready var hud: HUD = $HUD
 @onready var game_over_screen: GameOverScreen = $GameOverScreen
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var wave_manager: WaveManager = $WaveManager
+@onready var shop_screen: ShopScreen = $ShopScreen
 
 var map_bounds: MapBounds = MapBounds.new()
 var difficulty: DifficultySettings
-var round_timer: Timer
 
 func _ready() -> void:
 	GameState.reset_game()
@@ -27,8 +28,8 @@ func _ready() -> void:
 	_setup_player()
 	_register_preplaced_enemies()
 	_connect_menus()
-	_setup_round_timer()
 	_setup_spawners()
+	_setup_waves()
 
 func _setup_player() -> void:
 	if player == null:
@@ -60,48 +61,67 @@ func _connect_menus() -> void:
 		if screen != null:
 			screen.restart_requested.connect(_on_restart_requested)
 			screen.menu_requested.connect(_on_menu_requested)
+	if shop_screen != null:
+		shop_screen.next_wave_requested.connect(_on_next_wave_requested)
 
-func _setup_round_timer() -> void:
-	if difficulty == null:
+func _setup_waves() -> void:
+	if wave_manager == null or difficulty == null:
 		return
-	round_timer = Timer.new()
-	round_timer.one_shot = true
-	round_timer.wait_time = difficulty.round_duration
-	round_timer.timeout.connect(_on_round_timer_timeout)
-	add_child(round_timer)
-	round_timer.start()
-
+	wave_manager.wave_started.connect(_on_wave_started)
+	wave_manager.shopping_started.connect(_on_shopping_started)
 	if hud != null:
-		hud.update_timer(difficulty.round_duration)
+		wave_manager.time_updated.connect(hud.update_timer)
+	wave_manager.setup(difficulty)
+	wave_manager.start_first_wave()
 
 func _setup_spawners() -> void:
 	if enemy_spawner != null:
 		enemy_spawner.enemy_spawned.connect(_bind_enemy)
 		enemy_spawner.setup(player, difficulty, map_bounds, enemies_container)
-		enemy_spawner.spawn_enemy()
 	if pickup_spawner != null:
 		pickup_spawner.setup(player, map_bounds, pickups_container)
 
-func _process(_delta: float) -> void:
-	if not GameState.is_game_ended and round_timer != null and hud != null:
-		hud.update_timer(round_timer.time_left)
-
 func _stop_gameplay_timers() -> void:
-	if round_timer != null:
-		round_timer.stop()
+	if wave_manager != null:
+		wave_manager.stop()
 	if enemy_spawner != null:
 		enemy_spawner.stop()
 	if pickup_spawner != null:
 		pickup_spawner.stop()
 
-func _on_round_timer_timeout() -> void:
+func _on_wave_started(wave_number: int, wave_difficulty: DifficultySettings) -> void:
+	get_tree().paused = false
+	if pause_menu != null:
+		pause_menu.enabled = true
+	if hud != null:
+		hud.update_wave(wave_number)
+	if enemy_spawner != null:
+		enemy_spawner.update_difficulty(wave_difficulty)
+		enemy_spawner.start()
+		enemy_spawner.spawn_enemy()
+
+func _on_shopping_started(completed_wave: int, next_wave: int, next_difficulty: DifficultySettings) -> void:
 	if GameState.is_game_ended:
 		return
-	GameState.is_game_ended = true
-	_stop_gameplay_timers()
-	if hud != null:
-		hud.update_timer(0.0)
-	_show_end_screen(true)
+	if enemy_spawner != null:
+		enemy_spawner.stop()
+	_clear_wave_entities()
+	if pause_menu != null:
+		pause_menu.enabled = false
+	get_tree().paused = true
+	if shop_screen != null:
+		shop_screen.show_shop(completed_wave, next_wave, next_difficulty)
+
+func _on_next_wave_requested() -> void:
+	if wave_manager != null:
+		wave_manager.start_next_wave()
+
+func _clear_wave_entities() -> void:
+	for container in [enemies_container, projectiles_container]:
+		if container == null:
+			continue
+		for child in container.get_children():
+			child.queue_free()
 
 func _on_enemy_died(points: int) -> void:
 	GameState.add_score(points)
@@ -119,17 +139,18 @@ func _start_end_screen_timer(delay: float) -> void:
 	var end_timer := Timer.new()
 	end_timer.one_shot = true
 	end_timer.wait_time = delay
-	end_timer.timeout.connect(_show_end_screen.bind(false))
+	end_timer.timeout.connect(_show_end_screen)
 	end_timer.timeout.connect(end_timer.queue_free)
 	add_child(end_timer)
 	end_timer.start()
 
-func _show_end_screen(is_victory: bool) -> void:
+func _show_end_screen() -> void:
 	if pause_menu != null:
 		pause_menu.enabled = false
 	get_tree().paused = true
 	if game_over_screen != null:
-		game_over_screen.show_screen(is_victory, GameState.score)
+		var reached_wave: int = wave_manager.current_wave if wave_manager != null else 1
+		game_over_screen.show_screen(GameState.score, reached_wave)
 
 func _on_restart_requested() -> void:
 	get_tree().paused = false

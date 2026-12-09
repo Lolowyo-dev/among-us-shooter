@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://drk4w60th0bib"]
+
+[ext_resource type="Script" uid="uid://2nkdjke4rhkc" path="res://features/ui/shop_screen.gd" id="1_5adis"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 24.0
+bg_color = Color(0.078431375, 0.08627451, 0.15686275, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91764706, 0.7019608, 0.03137255, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="ShopScreen" type="CanvasLayer" unique_id=1226252697]
+process_mode = 2
+layer = 9
+script = ExtResource("1_5adis")
+
+[node name="BackDrop" type="ColorRect" parent="." unique_id=928364644]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6862745)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1577871177]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=2102972797]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_g4v7s")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=67991217]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1596307882]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
+theme_override_font_sizes/font_size = 28
+text = "SKLEP (VIP)"
+horizontal_alignment = 1
+
+[node name="WaveInfoLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2061241544]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Ukończono Falę 1  |  Następna: Fala 2"
+horizontal_alignment = 1
+
+[node name="EnemyScaleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=28047305]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.64705884, 0.64705884, 1)
+theme_override_font_sizes/font_size = 14
+text = "Wrogowie (Fala 2): HP ×1.15 | DMG ×1.10 | Szybkość ×1.05"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VipOffersBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1395692819]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Button" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/VipOffersBox" unique_id=1208838875]
+custom_minimum_size = Vector2(135, 70)
+layout_mode = 2
+disabled = true
+text = "+25 Max HP"
+
+[node name="Button2" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/VipOffersBox" unique_id=1619793164]
+custom_minimum_size = Vector2(135, 70)
+layout_mode = 2
+disabled = true
+text = "+1 Fire Rate"
+
+[node name="Button3" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/VipOffersBox" unique_id=1645023591]
+custom_minimum_size = Vector2(135, 70)
+layout_mode = 2
+disabled = true
+text = "+10 max ammo"
+
+[node name="NextWaveButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=797831555]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Następna fala →"

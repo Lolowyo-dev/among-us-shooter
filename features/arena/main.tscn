@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://crprhe7eoler3" path="res://assets/tiles/tileset.png" id="1_nnsk1"]
 [ext_resource type="Script" uid="uid://ctp8l8auk1tti" path="res://features/arena/main.gd" id="1_nxtc6"]
 [ext_resource type="PackedScene" uid="uid://gnd2stchwec8" path="res://features/player/player.tscn" id="2_rvslj"]
+[ext_resource type="Script" uid="uid://fykk0ooqkuis" path="res://features/arena/wave_manager.gd" id="4_v3qtn"]
 [ext_resource type="PackedScene" uid="uid://cpk7vst7tcunv" path="res://features/pickups/medkit.tscn" id="4_vcsgt"]
 [ext_resource type="PackedScene" uid="uid://cw05ufudsjc5w" path="res://features/pickups/ammo_pickup.tscn" id="5_c01mt"]
 [ext_resource type="PackedScene" uid="uid://blr7jchly28c" path="res://features/ui/pause_menu.tscn" id="7_eb6dy"]
@@ -1445,6 +1446,9 @@ position = Vector2(450, 250)
 [node name="Projectiles" type="Node2D" parent="." unique_id=1279897689]
 
 [node name="Effects" type="Node2D" parent="." unique_id=496341676]
+
+[node name="WaveManager" type="Node" parent="." unique_id=1490871481]
+script = ExtResource("4_v3qtn")
 
 [node name="EnemySpawner" type="Node" parent="." unique_id=178797669]
 script = ExtResource("11_enspw")

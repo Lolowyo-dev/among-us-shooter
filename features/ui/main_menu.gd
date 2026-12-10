@@ -8,18 +8,35 @@ extends Control
 @onready var difficulty_slider: HSlider = %DifficultySlider
 @onready var difficulty_value_label: Label = %DifficultyValueLabel
 @onready var difficulty_label: Label = %DifficultyLabel
+@onready var continue_button: Button = %ContinueButton
+@onready var hall_of_fame_button: Button = %HallOfFameButton
 
 func _ready() -> void:
 	play_button.pressed.connect(_on_play_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	hall_of_fame_button.pressed.connect(func() -> void: GameState.go_to_hall_of_fame())
 	_setup_difficulty_slider()
-	play_button.grab_focus()
+	_setup_continue_button()
+	if continue_button.visible:
+		continue_button.grab_focus()
+	else:
+		play_button.grab_focus()
 
 func _on_play_pressed() -> void:
 	GameState.start_game()
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+func _setup_continue_button() -> void:
+	if not GameState.has_saved_run():
+		continue_button.hide()
+		return
+	var preview: Dictionary = GameState.get_saved_run_preview()
+	var next_wave: int = int(preview.get("next_wave", 2))
+	continue_button.text = "Kontynuuj (Fala %d)" % next_wave
+	continue_button.show()
+	continue_button.pressed.connect(func() -> void: GameState.continue_saved_game())
 
 func _setup_difficulty_slider() -> void:
 	if difficulties.is_empty():

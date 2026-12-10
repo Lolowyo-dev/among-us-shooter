@@ -21,15 +21,22 @@ var map_bounds: MapBounds = MapBounds.new()
 var difficulty: DifficultySettings
 
 func _ready() -> void:
+	var save_data: Dictionary = GameState.consume_pending_save()
 	GameState.reset_game()
 	map_bounds.calculate(ground, walls)
 	difficulty = GameState.get_difficulty()
 
+	if not save_data.is_empty():
+		GameState.score = int(save_data.get("score", 0))
+		GameState.total_time = float(save_data.get("total_time", 0.0))
+
 	_setup_player()
+	if not save_data.is_empty():
+		_apply_saved_player_state(save_data)
 	_register_preplaced_enemies()
 	_connect_menus()
 	_setup_spawners()
-	_setup_waves()
+	_setup_waves(save_data)
 
 func _setup_player() -> void:
 	if player == null:
@@ -64,7 +71,7 @@ func _connect_menus() -> void:
 	if shop_screen != null:
 		shop_screen.next_wave_requested.connect(_on_next_wave_requested)
 
-func _setup_waves() -> void:
+func _setup_waves(save_data: Dictionary = {}) -> void:
 	if wave_manager == null or difficulty == null:
 		return
 	wave_manager.wave_started.connect(_on_wave_started)
@@ -72,7 +79,37 @@ func _setup_waves() -> void:
 	if hud != null:
 		wave_manager.time_updated.connect(hud.update_timer)
 	wave_manager.setup(difficulty)
-	wave_manager.start_first_wave()
+
+	if save_data.is_empty():
+		wave_manager.start_first_wave()
+	else:
+		var next_wave: int = maxi(2, int(save_data.get("next_wave", 2)))
+		var completed_wave: int = next_wave - 1
+		if hud != null:
+			hud.update_wave(completed_wave)
+			hud.update_timer(0.0)
+		wave_manager.restore_shopping_phase(completed_wave)
+
+func _apply_saved_player_state(save_data: Dictionary) -> void:
+	if player == null:
+		return
+	var pos_data: Variant = save_data.get("player_pos", {})
+	if pos_data is Dictionary:
+		var restored_pos := Vector2(
+			float(pos_data.get("x", player.global_position.x)),
+			float(pos_data.get("y", player.global_position.y))
+		)
+		player.global_position = map_bounds.clamp_position(restored_pos, player.get_sprite_radius())
+	if player.health_component != null:
+		var saved_hp: int = clampi(
+			int(save_data.get("player_hp", player.health_component.max_health)),
+			1,
+			player.health_component.max_health
+		)
+		player.health_component.health = saved_hp
+		player.health_component.health_changed.emit(saved_hp, player.health_component.max_health)
+	player.ammo = clampi(int(save_data.get("player_ammo", player.max_ammo)), 0, player.max_ammo)
+	player.ammo_changed.emit(player.ammo, player.max_ammo)
 
 func _setup_spawners() -> void:
 	if enemy_spawner != null:
@@ -106,11 +143,15 @@ func _on_shopping_started(completed_wave: int, next_wave: int, next_difficulty: 
 	if enemy_spawner != null:
 		enemy_spawner.stop()
 	_clear_wave_entities()
+	if player != null:
+		var hp: int = player.health_component.health if player.health_component != null else 100
+		GameState.save_shop_checkpoint(next_wave, hp, player.ammo, player.global_position)
 	if pause_menu != null:
 		pause_menu.enabled = false
 	get_tree().paused = true
 	if shop_screen != null:
-		shop_screen.show_shop(completed_wave, next_wave, next_difficulty)
+		var wave_time: float = wave_manager.wave_elapsed_time if wave_manager != null else 0.0
+		shop_screen.show_shop(completed_wave, next_wave, next_difficulty, wave_time, GameState.total_time)
 
 func _on_next_wave_requested() -> void:
 	if wave_manager != null:
@@ -130,6 +171,7 @@ func _on_player_died() -> void:
 	if GameState.is_game_ended:
 		return
 	GameState.is_game_ended = true
+	GameState.clear_saved_run()
 	_stop_gameplay_timers()
 	if pause_menu != null:
 		pause_menu.enabled = false
@@ -150,7 +192,7 @@ func _show_end_screen() -> void:
 	get_tree().paused = true
 	if game_over_screen != null:
 		var reached_wave: int = wave_manager.current_wave if wave_manager != null else 1
-		game_over_screen.show_screen(GameState.score, reached_wave)
+		game_over_screen.show_screen(GameState.score, reached_wave, GameState.total_time)
 
 func _on_restart_requested() -> void:
 	get_tree().paused = false

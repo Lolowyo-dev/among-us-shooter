@@ -94,6 +94,14 @@ layout_mode = 2
 disabled = true
 text = "+10 max ammo"
 
+[node name="SaveStatusLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1645023592]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5254902, 0.9372549, 0.6745098, 1)
+theme_override_font_sizes/font_size = 13
+text = "✓ Postęp zapisany automatycznie"
+horizontal_alignment = 1
+
 [node name="NextWaveButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=797831555]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)

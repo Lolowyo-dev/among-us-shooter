@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://brhwv65q0j5vt"]
+
+[ext_resource type="Script" uid="uid://c7cheiqcityec" path="res://features/ui/hall_of_fame_screen.gd" id="1_3igfp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q13o5"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.11764706, 0.13333334, 0.1882353, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91764706, 0.7019608, 0.03137255, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="HallOfFameScree" type="Control" unique_id=340111052]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3igfp")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=540188257]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078431375, 0.08627451, 0.11764706, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=592118004]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=149979856]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_q13o5")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=1847777270]
+custom_minimum_size = Vector2(580, 430)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1386723922]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
+theme_override_font_sizes/font_size = 30
+text = "HALL OF FAME"
+horizontal_alignment = 1
+
+[node name="DifficultyTabsBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=56110863]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SortBox" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1723173607]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SortWaveButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/SortBox" unique_id=20006198]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sortuj: Fala → Punkty"
+
+[node name="SortTimeButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/SortBox" unique_id=1939138704]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sortuj: Czas gry"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=745703804]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EntriesContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollContainer" unique_id=1920691009]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BackButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1866728593]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Powrót do menu"

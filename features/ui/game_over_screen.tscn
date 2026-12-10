@@ -69,6 +69,34 @@ text = "Dotarto do fali: 1"
 label_settings = SubResource("LabelSettings_g4v7s")
 horizontal_alignment = 1
 
+[node name="TimeLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=720051102]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Czas gry: 0:00.0"
+label_settings = SubResource("LabelSettings_g4v7s")
+horizontal_alignment = 1
+
+[node name="SaveRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=720051103]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayerNameInput" type="LineEdit" parent="CenterContainer/PanelContainer/VBoxContainer/SaveRow" unique_id=720051104]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Anonimowy gracz"
+max_length = 18
+
+[node name="SaveScoreButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/SaveRow" unique_id=720051105]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zapisz wynik"
+
+[node name="HallOfFameButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=720051106]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hall of Fame"
+
 [node name="RestartButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2036324888]
 unique_name_in_owner = true
 layout_mode = 2
